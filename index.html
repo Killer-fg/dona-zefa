@@ -1,0 +1,175 @@
+<!doctype html><html lang="pt-BR" class="predio"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Edifício Dona Zefa</title>
+<link rel="stylesheet" href="/estilo.css">
+<header><div id="zefa"><img alt="Dona Zefa com a chave" src="/zefa.png"></div><button id="help"><b>?</b> Como funciona</button>
+<form><div class="logo" role="img" aria-label="Edifício Dona Zefa"></div>
+<h1>Vem morar<br>com a<br><em>Dona Zefa!</em></h1>
+<p>Seu nome pode aparecer no próximo episódio.</p>
+<input id="nome" required maxlength="40" pattern=".*\S.*" placeholder="Seu nome ou apelido" aria-label="Seu nome ou apelido">
+<button class="gold">Escolher meu apê →</button></form>
+<svg viewBox="0 0 1000 50" preserveAspectRatio="none"><path d="M0 28 Q90 0 220 24 T470 22 T750 25 T1000 20 V52 H0" fill="#fff0db" stroke="#fff0db" stroke-width="4"/></svg></header>
+
+<main><h2>Escolha seu apê</h2><section>
+<div id="left"><article><strong id="summary" aria-live="polite">Toque no número do apê</strong><p id="doors" aria-live="polite">Buscando apartamentos…</p><div id="falha" hidden><button type="button" id="retry">Tentar novamente</button><p><a href="https://dona-zefa-pink.vercel.app/" target="_blank" rel="noopener">Abrir o site oficial</a></p></div><small>Uma reserva ativa por Instagram e navegador. Dois apês por andar. Quando os dois são reservados, o próximo andar abre.</small></article><div class="room"><button id="frame" aria-label="Escolher foto">+</button><span id="obj"></span></div></div>
+<article><strong>Como quer participar?</strong>
+<div class="row" style="margin:18px 0"><button id="free" aria-pressed="true">Só nome<br>Grátis</button><button id="plus" aria-pressed="false">Decorar<br>R$ 7,00</button></div>
+<div id="editor" hidden>
+<div class="row"><label>Cena do vídeo<select id="ambiente"><option>Sala</option><option>Quarto</option><option>Cozinha</option></select></label>
+<label>Cor da parede<input type="color" id="cor" value="#ffca95"></label></div>
+<div class="row"><label id="litem">Objeto<select id="item"><option>Nenhum</option><option>Gato</option><option>Urso</option><option>Planta</option><option>Bola</option><option>Flores</option></select></label>
+<label>Foto na cena<select id="local"></select></label></div>
+<input hidden type="file" accept="image/jpeg,image/png,image/webp" id="file">
+<button id="pick">+ Escolher imagem</button><button id="remove" hidden>Remover imagem</button>
+<small>Opcional · JPG, PNG ou WebP até 8 MB</small>
+<label>Detalhes para o vídeo<textarea id="nota" maxlength="300" placeholder="Ex. Quero meu gato dormindo no sofá"></textarea></label>
+</div>
+<label>Seu Instagram<input id="perfil" placeholder="@seuusuario" maxlength="31" required pattern="@?[a-zA-Z0-9_.]{1,30}"></label>
+<div id="aviso"></div>
+<label><input id="check" type="checkbox" required> <span id="regra">Li a regra de participação.</span></label>
+<button id="send" class="gold" disabled>Enviar meu nome</button>
+<small id="status"></small><small>A escolha para o episódio depende da conferência do perfil e da seleção da produção. A personalização não garante participação.</small>
+</article></section></main>
+<dialog><strong id="title"></strong><p id="msg"></p><a id="pay" hidden>Ir para a Cakto · R$ 7,00</a><button class="gold" id="close">Entendi</button></dialog>
+<script>
+const $=s=>document.querySelector(s),nameField=$('#nome'),file=$('#file'),frame=$('#frame'),send=$('#send')
+let quadro=null, pago=false,ape,op,locked=false
+function notice(title,msg,link){
+ $('#title').textContent=title
+ $('#msg').textContent=msg
+ $('#pay').hidden=!link
+ if(link)$('#pay').href=link
+ $('dialog').showModal()
+}
+$('#close').onclick=()=>$('dialog').close()
+$('#help').onclick=()=>notice('Como funciona','Escolha o apê e informe seu Instagram. Só seguidores podem entrar no episódio. O nome é grátis. Por R$ 7 você escolhe uma cena, a cor, um objeto e uma foto. A equipe confere cada perfil antes da seleção.')
+$('form').onsubmit=e=>{e.preventDefault();$('main').scrollIntoView({behavior:'auto'});$('#aviso').animate([{background:'#ffc53a'},{background:'#fff0ce'}],1500)}
+const movel=()=>['Sofá','Cama','Mesa'][$('#ambiente').selectedIndex]
+function sala(){
+ $('#local').replaceChildren(new Option('Parede'),new Option(movel()))
+ $('#litem').firstChild.textContent='Objeto · '+movel()
+ update()
+}
+function update(){
+ $('#editor').hidden=!pago
+ $('#plus').setAttribute('aria-pressed',pago)
+ $('#free').setAttribute('aria-pressed',!pago)
+ $('.room').style.backgroundPosition='center '+(pago?$('#ambiente').selectedIndex*50:0)+'%'
+ $('.room').style.setProperty('--cor',pago?$('#cor').value:'transparent')
+ $('#obj').textContent=pago?['','🐈','🧸','🪴','⚽','🌻'][$('#item').selectedIndex]:''
+ frame.classList.toggle('movel',pago&&$('#local').selectedIndex===1)
+ frame.hidden=!pago
+ $('#summary').textContent=ape?'Apê '+ape+(nameField.value.trim()?' de '+nameField.value.trim():''):'Toque no número do apê'
+ $('#remove').hidden=!quadro
+ $('#pick').textContent=quadro?'Trocar imagem':'+ Escolher imagem'
+ send.textContent=pago?(op?.cobrar?'Continuar · R$ 7,00':'Salvar teste · R$ 7,00'):'Enviar meu nome grátis'
+ send.disabled=locked||!op
+ if(op)$('#status').textContent=pago&&!op.cobrar?'Modo de teste · nenhuma cobrança será feita.':''
+}
+let timer
+$('#retry').onclick=()=>load()
+async function load(){
+ clearTimeout(timer)
+ $('#retry').disabled=true
+ let erro='Sem conexão'
+ const ctrl=new AbortController()
+ const timeout=setTimeout(()=>ctrl.abort(),12000)
+ try{
+ const r=await fetch('/opcoes',{cache:'no-store',signal:ctrl.signal})
+ if(!r.ok){erro='Erro '+r.status+(r.status===403?' · use o endereço oficial':'');throw Error()}
+ erro='Resposta inválida'
+ op=await r.json()
+ if(!Array.isArray(op.vagas)||!op.vagas.length)throw Error()
+ $('#falha').hidden=true
+ const insta=document.createElement('a')
+ insta.href='https://www.instagram.com/'+op.instagram+'/'
+ insta.target='_blank'
+ insta.rel='noopener noreferrer'
+ insta.textContent='@'+op.instagram
+ $('#aviso').textContent='';$('#aviso').append('Siga ',insta,' no Instagram para participar. A produção confere cada perfil antes da seleção.')
+ $('#regra').textContent='Já sigo @'+op.instagram+' e autorizo a conferência.'
+ if(!op.vagas.includes(ape))ape=null
+ $('#doors').textContent='';$('#doors').append(...op.vagas.map(n=>{
+ const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',ape===n)
+ b.onclick=()=>{ape=n;for(const el of $('#doors').children)el.setAttribute('aria-pressed',el===b);update()}
+ return b}))
+ update()
+ }catch{
+  op=null;send.disabled=true
+  $('#doors').textContent='Não foi possível carregar os apês. '+erro+'.'
+  $('#falha').hidden=false
+  $('#status').textContent='Aguardando as vagas…'
+  timer=setTimeout(load,8000)
+ }finally{clearTimeout(timeout);$('#retry').disabled=false}
+}
+$('#plus').onclick=()=>{pago=true;update()}
+$('#free').onclick=()=>{pago=false;update()}
+$('#ambiente').onchange=sala
+for(const el of [nameField,$('#local'),$('#cor'),$('#item')])el.oninput=update
+function lock(value){locked=value;for(const el of document.querySelectorAll('form input,form button,main button,main input,select,textarea'))el.disabled=value;update()}
+frame.onclick=$('#pick').onclick=()=>file.click()
+$('#remove').onclick=()=>{quadro=null;frame.textContent='+';update()}
+
+file.onchange=async()=>{
+ const f=file.files[0];if(!f)return
+ file.value=''
+ lock(true)
+ try{
+ if(f.size>8388608||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error()
+ const pic=await createImageBitmap(f)
+ const c=document.createElement('canvas'),ctx=c.getContext('2d')
+ const scale=Math.min(1,1200/Math.max(pic.width,pic.height))
+ c.width=Math.max(1,Math.round(pic.width*scale));c.height=Math.max(1,Math.round(pic.height*scale))
+ ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(pic,0,0,c.width,c.height);pic.close()
+ quadro=c.toDataURL('image/jpeg',.87)
+ const img=new Image();img.src=quadro;img.alt='Seu quadro';frame.replaceChildren(img);update()
+ }catch{notice('Imagem inválida','Escolha um JPG, PNG ou WebP de até 8 MB.')}finally{lock(false)}
+}
+
+send.onclick=async()=>{
+ if(!nameField.reportValidity())return
+ if(!ape){$('#doors').scrollIntoView({block:'center'});return notice('Falta escolher a porta','Toque no número do apartamento que você quer.')}
+ if(!$('#perfil').reportValidity()||!$('#check').reportValidity())return
+ lock(true)
+ try{
+ const config=pago?Object.fromEntries(['ambiente','cor','item','local','nota'].map(k=>[k,$('#'+k).value])):null
+ const r=await fetch('/pedidos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:nameField.value,perfil:$('#perfil').value,confirmou:$('#check').checked,ape,config,quadro:pago?quadro:null})})
+ const p=await r.json()
+ if(!r.ok){notice('Confira a reserva',p.erro);return}
+ notice('Apê '+p.ape+' reservado!',(p.link?'Complete o pagamento na Cakto.':pago?'Teste salvo sem cobrança.':'Nome salvo para conferência.')+'\n\nPedido '+p.id,p.link)
+ ape=null;nameField.value='';$('#perfil').value='';$('#check').checked=false;$('#nota').value='';pago=false;$('#remove').onclick()
+ }catch{notice('Falha na conexão','Confira se o servidor está ligado.')}finally{await load();lock(false)}
+}
+sala();load()
+</script><script>
+const ajustar=()=>{
+ const escala=Math.max(1,document.documentElement.clientWidth/1440)
+ document.body.style.zoom=escala
+}
+ajustar()
+addEventListener('resize',ajustar)
+addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&['-','_','Subtract'].includes(e.key))e.preventDefault()
+})
+addEventListener('wheel',e=>{
+ if(e.ctrlKey&&e.deltaY>0)e.preventDefault()
+},{passive:false})
+const entrada=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  entry.target.classList.add('entrada')
+  entrada.unobserve(entry.target)
+ }
+},{threshold:.08})
+document.querySelectorAll('main h2,.room,main article').forEach(el=>entrada.observe(el))
+let animando=false
+addEventListener('scroll',()=>{
+ if(animando)return
+ animando=true
+ requestAnimationFrame(()=>{
+  const altura=document.querySelector('header').getBoundingClientRect().height
+  document.documentElement.style.setProperty('--descer',Math.min(scrollY/altura,1)*9+'%')
+  animando=false
+ })
+},{passive:true})
+</script>
+</html>
+
