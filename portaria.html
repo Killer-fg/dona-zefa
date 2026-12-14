@@ -47,6 +47,10 @@ function render(){
  for(const p of visible){
  const card=document.createElement('article')
  function add(tag,txt){const el=document.createElement(tag);el.textContent=txt;card.append(el);return el}
+ if(p.config?.extras?.includes('Pet')){
+ const link=add('a','');link.href='/admin/pet/'+p.id;link.download='pet-'+p.ape+'.jpg'
+ const img=new Image();img.src=link.href;img.alt='Referência do pet';img.title='Baixar referência do pet';img.loading='lazy';link.append(img)
+ }
  if(p.foto){
  const link=add('a','');link.href='/admin/foto/'+p.id;link.download='ape-'+(p.ape||p.id)+'.jpg'
  const img=new Image();img.src=link.href;img.alt='Baixar foto';img.loading='lazy';link.append(img)
@@ -65,6 +69,7 @@ function render(){
  if(p.estado==='pago'&&p.etapa==='conferir')add('small','Pagamento recebido. Confira o perfil antes de selecionar para o vídeo.')
  if(p.config){
  const c=p.config
+ if(c.extras)add('p',c.extras.join(' + ')+' · R$ 1 por extra')
  add('p',c.ambiente+' · parede '+c.cor+' · objeto '+c.item+(p.foto?' · foto em '+c.local:''))
  add('p',c.nota)
  }

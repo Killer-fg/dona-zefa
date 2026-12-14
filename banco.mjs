@@ -1,12 +1,14 @@
+import {calcular} from './extras.mjs'
 import {randomUUID} from 'node:crypto'
-import {createClient} from '@libsql/client/web'
-export async function abrir(){
- const client=createClient({url:process.env.TURSO_DATABASE_URL,authToken:process.env.TURSO_AUTH_TOKEN})
+
+export async function abrir(adapter){
+ const client=adapter??(await import('@libsql/client/web')).createClient({url:process.env.TURSO_DATABASE_URL,authToken:process.env.TURSO_AUTH_TOKEN})
  const db={prepare:sql=>{
  const run=(...args)=>client.execute({sql,args})
  return {run,all:async(...args)=>(await run(...args)).rows,get:async(...args)=>(await run(...args)).rows[0]}
  },close:()=>client.close()}
  await client.executeMultiple(`CREATE TABLE IF NOT EXISTS pedidos(id TEXT PRIMARY KEY,nome TEXT NOT NULL,imagem BLOB,centavos INTEGER NOT NULL,estado TEXT NOT NULL,criado TEXT DEFAULT CURRENT_TIMESTAMP,navegador TEXT,ape INTEGER,perfil TEXT,config TEXT,etapa TEXT DEFAULT 'conferir',venda TEXT,simulado INTEGER DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS pix(pedido TEXT PRIMARY KEY,referencia TEXT UNIQUE NOT NULL,animal BLOB,link TEXT NOT NULL);
  CREATE UNIQUE INDEX IF NOT EXISTS vaga ON pedidos(ape) WHERE etapa!='recusado';
  CREATE UNIQUE INDEX IF NOT EXISTS dispositivo ON pedidos(navegador) WHERE etapa!='recusado';
  CREATE UNIQUE INDEX IF NOT EXISTS comprador ON pedidos(perfil) WHERE etapa!='recusado';
@@ -21,7 +23,7 @@ export async function abrir(){
   }
  }
  return {vagas,
- async salvar({nome,perfil,ape,confirmou,config=null,quadro=null},simulado=false,navegador=null){
+ async salvar({nome,perfil,ape,confirmou,config=null,quadro=null,pet=null},checkout,navegador=null){
   if(typeof nome!=='string'||!nome.trim()||nome.length>40||/\p{Cc}/u.test(nome))throw Error('Confira o nome.')
   if(typeof perfil==='string')perfil=perfil.trim()
   if(navegador&&(await db.prepare("SELECT id FROM pedidos WHERE navegador=? AND etapa!='recusado'").get(navegador)))throw Error('Este navegador já tem uma reserva ativa.')
@@ -29,28 +31,27 @@ export async function abrir(){
   perfil=perfil.replace(/^@/,'').toLowerCase()
   if(!(await vagas()).includes(ape))throw Error('Esse apê acabou de ser reservado. Escolha outro.')
   if((await db.prepare("SELECT id FROM pedidos WHERE perfil=? AND etapa!='recusado'").get(perfil)))throw Error('Este Instagram já tem uma reserva.')
-  let imagem=null
-  if(config!==null){
-   const {ambiente,cor,item,local,nota}=config
-   if(!['Sala','Quarto','Cozinha'].includes(ambiente)||!/^#[a-f0-9]{6}$/i.test(cor)||!['Nenhum','Gato','Urso','Planta','Bola','Flores'].includes(item)||!['Parede','Sofá','Cama','Mesa'].includes(local)||typeof nota!=='string'||nota.length>300)throw Error('Confira a decoração.')
-   config=JSON.stringify({ambiente,cor,item,local,nota})
-   if(quadro!==null){
-    if(typeof quadro!=='string'||quadro.length>2800000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(quadro))throw Error('Imagem inválida.')
-    imagem=Buffer.from(quadro.slice(23),'base64')
-    if(imagem.length<100||imagem.readUIntBE(0,3)!==0xffd8ff||imagem.readUInt16BE(imagem.length-2)!==0xffd9)throw Error('Imagem inválida.')
-   }
-  }
-  const id=randomUUID(),centavos=config?700:0,estado=config?'pendente':'gratuito'
-  await db.prepare('INSERT INTO pedidos(id,nome,imagem,centavos,estado,ape,perfil,config,simulado,navegador) VALUES(?,?,?,?,?,?,?,?,?,?)').run(id,nome.trim(),imagem,centavos,estado,ape,perfil,config,+simulado,navegador)
-  return {id,centavos,estado,ape}
+  const {centavos,imagem,animal,detalhes}=calcular(config,quadro,pet)
+  const id=randomUUID(),estado=centavos?'pendente':'gratuito'
+  const pix=centavos?await checkout(centavos):null
+  const writes=[{sql:'INSERT INTO pedidos(id,nome,imagem,centavos,estado,ape,perfil,config,simulado,navegador) VALUES(?,?,?,?,?,?,?,?,?,?)',args:[id,nome.trim(),imagem,centavos,estado,ape,perfil,detalhes,0,navegador]}]
+  if(pix)writes.push({sql:'INSERT INTO pix(pedido,referencia,animal,link) VALUES(?,?,?,?)',args:[id,pix.reference,animal,pix.link]})
+  await client.batch(writes,'write')
+  return {id,centavos,estado,ape,link:pix?.link}
  },
- listar:async()=>(await db.prepare('SELECT id,nome,centavos,estado,criado,ape,perfil,config,etapa,venda,simulado,imagem IS NOT NULL AS foto FROM pedidos ORDER BY rowid DESC').all()).map(x=>({...x,config:JSON.parse(x.config)})),
+ async confirmarPix(reference,id,amount){
+  const r=await db.prepare("UPDATE pedidos SET venda=?,estado='pago' WHERE id=(SELECT pedido FROM pix WHERE referencia=?) AND estado='pendente' AND centavos=? AND venda IS NULL AND simulado=0").run('livepix:'+id,reference,amount)
+  return r.rowsAffected===1
+ },
+ pet:async id=>(await db.prepare('SELECT animal FROM pix WHERE pedido=?').get(id))?.animal,
+ acompanhar:async hash=>db.prepare("SELECT ape,centavos,estado,CASE WHEN estado='pendente' THEN link END AS link FROM pedidos JOIN pix ON pedido=id WHERE navegador=? AND etapa!='recusado'").get(hash),
+ listar:async()=>(await db.prepare('SELECT id,nome,centavos,estado,criado,ape,perfil,config,etapa,venda,simulado,imagem IS NOT NULL AS foto,EXISTS(SELECT 1 FROM pix WHERE pedido=pedidos.id) AS live FROM pedidos ORDER BY rowid DESC').all()).map(x=>({...x,config:JSON.parse(x.config)})),
  foto:async id=>(await db.prepare('SELECT imagem FROM pedidos WHERE id=?').get(id))?.imagem,
  async revisar(id,etapa){
   if(!['seguidor','recusado','selecionado','conferir'].includes(etapa))throw Error()
   const p=(await db.prepare('SELECT * FROM pedidos WHERE id=?').get(id))
   if(!p||p.etapa==='recusado'||(etapa==='selecionado'&&(p.etapa!=='seguidor'||!['gratuito','pago'].includes(p.estado)))||(etapa==='recusado'&&p.estado==='pago'))throw Error('Confira o pagamento e o seguidor primeiro.')
-  await db.prepare('UPDATE pedidos SET etapa=? WHERE id=?').run(etapa,id)
+  await db.prepare('UPDATE pedidos SET etapa=? WHERE id=? AND etapa=? AND estado=?').run(etapa,id,p.etapa,p.estado)
  },
  async evento(event,d){
   const estado=new Map([['purchase_approved','pago'],['refund','estornado'],['chargeback','contestado']]).get(event)
@@ -62,3 +63,4 @@ export async function abrir(){
   return true
  },fechar:()=>db.close()}
 }
+

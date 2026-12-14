@@ -1,10 +1,11 @@
+import {checkout,receber,pronto as cobrar} from '../livepix.mjs'
 import {readFileSync} from 'node:fs'
 import {randomUUID,createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import {abrir} from '../banco.mjs'
 const {PORT=3060,ORIGEM,ADMIN_SENHA,CAKTO_LINK,CAKTO_SECRET,CAKTO_PRODUTO,INSTAGRAM='prediodazefa',PASTA}=process.env
 const origin=ORIGEM||'http://127.0.0.1:'+PORT
 if(ORIGEM&&(!ORIGEM.startsWith('https://')||!ADMIN_SENHA||ADMIN_SENHA.length<16))throw Error('Defina HTTPS e senha forte')
-const cobrar=!!(ORIGEM&&INSTAGRAM&&CAKTO_LINK&&CAKTO_SECRET&&CAKTO_PRODUTO&&new URL(CAKTO_LINK).origin==='https://pay.cakto.com.br')
+const cakto=!!(ORIGEM&&INSTAGRAM&&CAKTO_LINK&&CAKTO_SECRET&&CAKTO_PRODUTO&&new URL(CAKTO_LINK).origin==='https://pay.cakto.com.br')
 let ready
 function igual(a,b){
  const x=Buffer.from(String(a)),y=Buffer.from(String(b))
@@ -29,33 +30,33 @@ export default async function handler(req,res){
  if(path==='/opcoes'&&!token)res.setHeader('Set-Cookie','zefa='+randomUUID()+'; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax'+(ORIGEM?'; Secure':''))
  if(req.method==='GET'){
   if(path==='/admin')return res.setHeader('Content-Type','text/html;charset=utf-8').end(readFileSync(new URL('../portaria.html',import.meta.url)))
-  if(path==='/opcoes')return out(200,{vagas:await db.vagas(),instagram:INSTAGRAM,cobrar})
+  if(path==='/opcoes')return out(200,{vagas:await db.vagas(),instagram:INSTAGRAM,cobrar,reserva:token?await db.acompanhar(createHash('sha256').update(token).digest('hex')):null})
   if(path==='/admin/lista')return out(200,await db.listar())
-  if(path.startsWith('/admin/foto/')){
-   const img=await db.foto(path.slice(12))
+  if(path.startsWith('/admin/foto/')||path.startsWith('/admin/pet/')){
+   const img=path.startsWith('/admin/pet/')?await db.pet(path.slice(11)):await db.foto(path.slice(12))
    if(img){res.setHeader('Content-Type','image/jpeg');return res.end(Buffer.from(img))}
   }
  }
  if(req.method==='POST'&&req.headers['content-type']?.split(';')[0]==='application/json'){
-  if(path!=='/cakto'&&req.headers.origin!==origin)return out(403)
+  if(path!=='/cakto'&&path!=='/livepix'&&req.headers.origin!==origin)return out(403)
   let raw=''
   req.setEncoding('utf8')
   for await(const chunk of req){raw+=chunk;if(raw.length>2810000)return out(413)}
   const body=JSON.parse(raw)
+  if(path==='/livepix'){await receber(body,db);return out(200,{ok:true})}
   if(path==='/cakto'){
    const t=req.headers['x-cakto-timestamp']
-   if(!cobrar||!/^\d+$/.test(t)||Math.abs(Date.now()/1000-Number(t))>300||!igual(body.secret,CAKTO_SECRET)||!igual(req.headers['x-cakto-signature'],'v1='+createHmac('sha256',CAKTO_SECRET).update(t+'.'+raw).digest('hex')))return out(403)
+   if(!cakto||!/^\d+$/.test(t)||Math.abs(Date.now()/1000-Number(t))>300||!igual(body.secret,CAKTO_SECRET)||!igual(req.headers['x-cakto-signature'],'v1='+createHmac('sha256',CAKTO_SECRET).update(t+'.'+raw).digest('hex')))return out(403)
    if(String(body.data?.product?.id)===CAKTO_PRODUTO)await db.evento(body.event,body.data)
    return out(200,{ok:true})
   }
   if(path==='/admin/revisar'){await db.revisar(body.id,body.etapa);return out(200,{ok:true})}
   if(path==='/pedidos'){
    if(!token)return out(400,{erro:'Ative os cookies e recarregue a página.'})
-   const p=await db.salvar(body,!INSTAGRAM||!!body.config&&!cobrar,createHash('sha256').update(token).digest('hex'))
-   if(p.centavos&&cobrar){const url=new URL(CAKTO_LINK);url.searchParams.set('sck',p.id);p.link=url.href}
+   const p=await db.salvar(body,checkout,createHash('sha256').update(token).digest('hex'))
    return out(201,p)
   }
  }
  out(404)
- }catch(e){if(path==="/cakto")return out(500);out(400,{erro:e.code||e instanceof SyntaxError||e.name!=='Error'?'Não foi possível salvar. Confira os dados.':e.message})}
+ }catch(e){if(path==='/cakto'||path==='/livepix')return out(500);out(400,{erro:e.code||e instanceof SyntaxError||e.name!=='Error'?'Não foi possível salvar. Confira os dados.':e.message})}
 }

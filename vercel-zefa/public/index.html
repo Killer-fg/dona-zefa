@@ -10,19 +10,11 @@
 <svg viewBox="0 0 1000 50" preserveAspectRatio="none"><path d="M0 28 Q90 0 220 24 T470 22 T750 25 T1000 20 V52 H0" fill="#fff0db" stroke="#fff0db" stroke-width="4"/></svg></header>
 
 <main><h2>Escolha seu apê</h2><section>
-<div id="left"><div class="room"><button id="frame" aria-label="Escolher foto">+</button><span id="obj"></span></div>
-<article><strong id="summary">Qual porta é a sua?</strong><p id="doors"></p><small>Uma reserva ativa por Instagram e navegador. Dois apês por andar. Quando os dois são reservados, o próximo andar abre.</small></article></div>
-<article><strong>Como quer participar?</strong>
-<div class="row" style="margin:18px 0"><button id="free" aria-pressed="true">Só nome<br>Grátis</button><button id="plus" aria-pressed="false">Decorar<br>R$ 7,00</button></div>
+<div id="left"><article><strong id="summary" aria-live="polite">Toque no número do apê</strong><p id="doors" aria-live="polite">Buscando apartamentos…</p><div id="falha" hidden><button type="button" id="retry">Tentar novamente</button><p><a href="https://dona-zefa-pink.vercel.app/" target="_blank" rel="noopener">Abrir o site oficial</a></p></div><small>Uma reserva ativa por Instagram e navegador. Dois apês por andar. Quando os dois são reservados, o próximo andar abre.</small></article><div class="room"><button id="frame" aria-label="Escolher foto">+</button><span id="obj"></span><img id="petScene" hidden alt="Referência do pet"></div></div>
+<article><div id="reserva" hidden></div><strong>Como quer participar?</strong>
+<div class="row" style="margin:18px 0"><button id="free" aria-pressed="true">Só nome<br>Grátis</button><button id="plus" aria-pressed="false">Extras<br>R$ 1 cada</button></div>
 <div id="editor" hidden>
-<div class="row"><label>Cena do vídeo<select id="ambiente"><option>Sala</option><option>Quarto</option><option>Cozinha</option></select></label>
-<label>Cor da parede<input type="color" id="cor" value="#ffca95"></label></div>
-<div class="row"><label id="litem">Objeto<select id="item"><option>Nenhum</option><option>Gato</option><option>Urso</option><option>Planta</option><option>Bola</option><option>Flores</option></select></label>
-<label>Foto na cena<select id="local"></select></label></div>
-<input hidden type="file" accept="image/jpeg,image/png,image/webp" id="file">
-<button id="pick">+ Escolher imagem</button><button id="remove" hidden>Remover imagem</button>
-<small>Opcional · JPG, PNG ou WebP até 8 MB</small>
-<label>Detalhes para o vídeo<textarea id="nota" maxlength="300" placeholder="Ex. Quero meu gato dormindo no sofá"></textarea></label>
+<div class="extra"><label><input type="checkbox" value="Pet">Meu pet<mark>R$ 1</mark></label><div hidden><small>Envie uma foto. A produção vai criar um bichinho parecido com o seu se a cena for selecionada.</small><img id="petThumb" hidden alt="Foto do pet"><input type="file" id="pet" aria-label="Foto do pet" accept="image/jpeg,image/png,image/webp"></div></div><div class="extra"><label><input type="checkbox" value="Quadro">Meu quadro<mark>R$ 1</mark></label><div hidden><input type="file" id="file" aria-label="Imagem do quadro" accept="image/jpeg,image/png,image/webp"><label>Posição<select id="local"></select></label></div></div><div class="extra"><label><input type="checkbox" value="Parede">Cor da parede<mark>R$ 1</mark></label><div hidden><input type="color" id="cor" aria-label="Cor da parede" value="#a1dace"></div></div><div class="extra"><label><input type="checkbox" value="Objeto">Objeto no móvel<mark>R$ 1</mark></label><div hidden><label id="litem">Objeto<select id="item"><option>Gato</option><option>Urso</option><option>Planta</option><option>Bola</option><option>Flores</option></select></label></div></div><div class="extra"><label><input type="checkbox" value="Cômodo">Trocar a sala<mark>R$ 1</mark></label><div hidden><label>Cena do vídeo<select id="ambiente"><option>Quarto</option><option>Cozinha</option></select></label></div></div><small>Fotos em JPG, PNG ou WebP de até 8 MB cada. Use imagens que você possa compartilhar.</small><strong id="total" aria-live="polite"></strong><label>Detalhes para o vídeo<textarea id="nota" maxlength="300" placeholder="Ex. Quero meu gato dormindo no sofá"></textarea></label>
 </div>
 <label>Seu Instagram<input id="perfil" placeholder="@seuusuario" maxlength="31" required pattern="@?[a-zA-Z0-9_.]{1,30}"></label>
 <div id="aviso"></div>
@@ -30,10 +22,10 @@
 <button id="send" class="gold" disabled>Enviar meu nome</button>
 <small id="status"></small><small>A escolha para o episódio depende da conferência do perfil e da seleção da produção. A personalização não garante participação.</small>
 </article></section></main>
-<dialog><strong id="title"></strong><p id="msg"></p><a id="pay" hidden>Ir para a Cakto · R$ 7,00</a><button class="gold" id="close">Entendi</button></dialog>
+<dialog><strong id="title"></strong><p id="msg"></p><a id="pay" hidden>Pagar com Pix</a><button class="gold" id="close">Entendi</button></dialog>
 <script>
 const $=s=>document.querySelector(s),nameField=$('#nome'),file=$('#file'),frame=$('#frame'),send=$('#send')
-let quadro=null, pago=false,ape,op,locked=false
+let animal=null,quadro=null, pago=false,ape,op,locked=false
 function notice(title,msg,link){
  $('#title').textContent=title
  $('#msg').textContent=msg
@@ -42,87 +34,128 @@ function notice(title,msg,link){
  $('dialog').showModal()
 }
 $('#close').onclick=()=>$('dialog').close()
-$('#help').onclick=()=>notice('Como funciona','Escolha o apê e informe seu Instagram. Só seguidores podem entrar no episódio. O nome é grátis. Por R$ 7 você escolhe uma cena, a cor, um objeto e uma foto. A equipe confere cada perfil antes da seleção.')
+$('#help').onclick=()=>notice('Como funciona','Escolha o apê e informe seu Instagram. Só seguidores podem entrar no episódio. O nome é grátis. Cada extra custa R$ 1. Escolha só os que quiser. A equipe confere cada perfil antes da seleção.')
 $('form').onsubmit=e=>{e.preventDefault();$('main').scrollIntoView({behavior:'auto'});$('#aviso').animate([{background:'#ffc53a'},{background:'#fff0ce'}],1500)}
-const movel=()=>['Sofá','Cama','Mesa'][$('#ambiente').selectedIndex]
+
+const checks=[...document.querySelectorAll('.extra input[type=checkbox]')]
+const extras=()=>pago?checks.filter(c=>c.checked).map(c=>c.value):[]
+const tem=k=>extras().includes(k)
+const cena=()=>tem('Cômodo')?$('#ambiente').value:'Sala'
+const movel=()=>({Sala:'Sofá',Quarto:'Cama',Cozinha:'Mesa'})[cena()]
+const preco=n=>'R$ '+n+',00'
 function sala(){
  $('#local').replaceChildren(new Option('Parede'),new Option(movel()))
  $('#litem').firstChild.textContent='Objeto · '+movel()
  update()
 }
+for(const c of checks)c.onchange=()=>c.value==='Cômodo'?sala():update()
 function update(){
  $('#editor').hidden=!pago
  $('#plus').setAttribute('aria-pressed',pago)
  $('#free').setAttribute('aria-pressed',!pago)
- $('.room').style.backgroundPosition='center '+(pago?$('#ambiente').selectedIndex*50:0)+'%'
- $('.room').style.setProperty('--cor',pago?$('#cor').value:'transparent')
- $('#obj').textContent=pago?['','🐈','🧸','🪴','⚽','🌻'][$('#item').selectedIndex]:''
- frame.classList.toggle('movel',pago&&$('#local').selectedIndex===1)
- frame.hidden=!pago
- $('#summary').textContent=ape?'Apê '+ape+(nameField.value.trim()?' de '+nameField.value.trim():''):'Qual porta é a sua?'
- $('#remove').hidden=!quadro
- $('#pick').textContent=quadro?'Trocar imagem':'+ Escolher imagem'
- send.textContent=pago?(op?.cobrar?'Continuar · R$ 7,00':'Salvar teste · R$ 7,00'):'Enviar meu nome grátis'
- send.disabled=locked||!op
- if(op)$('#status').textContent=pago&&!op.cobrar?'Modo de teste · nenhuma cobrança será feita.':''
+ for(const c of checks)c.closest('.extra').lastElementChild.hidden=!c.checked
+ $('.room').style.backgroundPosition='center '+['Sala','Quarto','Cozinha'].indexOf(cena())*50+'%'
+ $('.room').style.setProperty('--cor',tem('Parede')?$('#cor').value:'transparent')
+ $('#obj').textContent=tem('Objeto')?['🐈','🧸','🪴','⚽','🌻'][$('#item').selectedIndex]:''
+ frame.classList.toggle('movel',tem('Quadro')&&$('#local').selectedIndex===1)
+ frame.hidden=!tem('Quadro')
+ $('#petScene').hidden=$('#petThumb').hidden=!tem('Pet')||!animal
+ $('#summary').textContent=ape?'Apê '+ape+(nameField.value.trim()?' de '+nameField.value.trim():''):'Toque no número do apê'
+ const n=extras().length
+ $('#total').textContent=n?'Total · '+preco(n):'Selecione seus extras'
+ send.textContent=n?'Pagar com Pix · '+preco(n):'Enviar meu nome grátis'
+ send.disabled=locked||!op||!!op.reserva||!!(n&&!op.cobrar)
+ if(op)$('#status').textContent=n&&!op.cobrar?'Pix indisponível. A opção grátis continua aberta.':''
 }
+function mostrarReserva(r){
+ const box=$('#reserva')
+ box.hidden=!r
+ if(!r)return
+ box.textContent='Apê '+r.ape+' · '+(r.estado==='pago'?'Pix confirmado! A produção vai conferir seu perfil.':'Pedido pendente · '+preco(r.centavos/100))
+ if(r.link){
+  const a=document.createElement('a');a.href=r.link;a.textContent='Continuar pagamento';box.append(a)
+  setTimeout(()=>{if(!locked)load()},10000)
+ }
+}
+let timer
+$('#retry').onclick=()=>load()
 async function load(){
+ clearTimeout(timer)
+ $('#retry').disabled=true
+ let erro='Sem conexão'
+ const ctrl=new AbortController()
+ const timeout=setTimeout(()=>ctrl.abort(),12000)
  try{
- const r=await fetch('/opcoes');op=await r.json()
+ const r=await fetch('/opcoes',{cache:'no-store',signal:ctrl.signal})
+ if(!r.ok){erro='Erro '+r.status+(r.status===403?' · use o endereço oficial':'');throw Error()}
+ erro='Resposta inválida'
+ op=await r.json();mostrarReserva(op.reserva)
+ if(!Array.isArray(op.vagas)||!op.vagas.length)throw Error()
+ $('#falha').hidden=true
  const insta=document.createElement('a')
  insta.href='https://www.instagram.com/'+op.instagram+'/'
  insta.target='_blank'
  insta.rel='noopener noreferrer'
  insta.textContent='@'+op.instagram
- $('#aviso').replaceChildren('Siga ',insta,' no Instagram para participar. A produção confere cada perfil antes da seleção.')
+ $('#aviso').textContent='';$('#aviso').append('Siga ',insta,' no Instagram para participar. A produção confere cada perfil antes da seleção.')
  $('#regra').textContent='Já sigo @'+op.instagram+' e autorizo a conferência.'
  if(!op.vagas.includes(ape))ape=null
- $('#doors').replaceChildren(...op.vagas.map(n=>{
- const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',ape===n)
+ $('#doors').textContent='';$('#doors').append(...op.vagas.map(n=>{
+ const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',ape===n)
  b.onclick=()=>{ape=n;for(const el of $('#doors').children)el.setAttribute('aria-pressed',el===b);update()}
  return b}))
  update()
- }catch{op=null;send.disabled=true;$('#status').textContent='Servidor indisponível. Tentando de novo…';setTimeout(load,4000)}
+ }catch{
+  op=null;send.disabled=true
+  $('#doors').textContent='Não foi possível carregar os apês. '+erro+'.'
+  $('#falha').hidden=false
+  $('#status').textContent='Aguardando as vagas…'
+  timer=setTimeout(load,8000)
+ }finally{clearTimeout(timeout);$('#retry').disabled=false}
 }
 $('#plus').onclick=()=>{pago=true;update()}
 $('#free').onclick=()=>{pago=false;update()}
 $('#ambiente').onchange=sala
 for(const el of [nameField,$('#local'),$('#cor'),$('#item')])el.oninput=update
 function lock(value){locked=value;for(const el of document.querySelectorAll('form input,form button,main button,main input,select,textarea'))el.disabled=value;update()}
-frame.onclick=$('#pick').onclick=()=>file.click()
-$('#remove').onclick=()=>{quadro=null;frame.textContent='+';update()}
+frame.onclick=()=>file.click()
 
-file.onchange=async()=>{
- const f=file.files[0];if(!f)return
- file.value=''
+for(const input of [file,$('#pet')])input.onchange=async()=>{
+ const f=input.files[0];if(!f)return
+ input.value=''
  lock(true)
  try{
  if(f.size>8388608||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error()
  const pic=await createImageBitmap(f)
  const c=document.createElement('canvas'),ctx=c.getContext('2d')
- const scale=Math.min(1,1200/Math.max(pic.width,pic.height))
+ const scale=Math.min(1,900/Math.max(pic.width,pic.height))
  c.width=Math.max(1,Math.round(pic.width*scale));c.height=Math.max(1,Math.round(pic.height*scale))
  ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(pic,0,0,c.width,c.height);pic.close()
- quadro=c.toDataURL('image/jpeg',.87)
+ const url=c.toDataURL('image/jpeg',.82)
+ if(input.id==='pet'){animal=url;$('#petScene').src=$('#petThumb').src=url;return}
+ quadro=url
  const img=new Image();img.src=quadro;img.alt='Seu quadro';frame.replaceChildren(img);update()
  }catch{notice('Imagem inválida','Escolha um JPG, PNG ou WebP de até 8 MB.')}finally{lock(false)}
 }
 
 send.onclick=async()=>{
  if(!nameField.reportValidity())return
- if(!ape)return notice('Falta escolher a porta','Toque no número do apartamento que você quer.')
+ if(!ape){$('#doors').scrollIntoView({block:'center'});return notice('Falta escolher a porta','Toque no número do apartamento que você quer.')}
+ if(tem('Pet')&&!animal)return notice('Falta a foto do pet','Envie uma foto para a produção usar como referência.')
+ if(tem('Quadro')&&!quadro)return notice('Falta a imagem do quadro','Escolha uma foto para o quadro.')
  if(!$('#perfil').reportValidity()||!$('#check').reportValidity())return
  lock(true)
  try{
- const config=pago?Object.fromEntries(['ambiente','cor','item','local','nota'].map(k=>[k,$('#'+k).value])):null
- const r=await fetch('/pedidos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:nameField.value,perfil:$('#perfil').value,confirmou:$('#check').checked,ape,config,quadro:pago?quadro:null})})
+ const config=extras().length?Object.fromEntries(['ambiente','cor','item','local','nota'].map(k=>[k,$('#'+k).value])):null
+ if(config)config.extras=extras()
+ const r=await fetch('/pedidos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:nameField.value,perfil:$('#perfil').value,confirmou:$('#check').checked,ape,config,quadro:tem('Quadro')?quadro:null,pet:tem('Pet')?animal:null})})
  const p=await r.json()
  if(!r.ok){notice('Confira a reserva',p.erro);return}
- notice('Apê '+p.ape+' reservado!',(p.link?'Complete o pagamento na Cakto.':pago?'Teste salvo sem cobrança.':'Nome salvo para conferência.')+'\n\nPedido '+p.id,p.link)
- ape=null;nameField.value='';$('#perfil').value='';$('#check').checked=false;$('#nota').value='';pago=false;$('#remove').onclick()
+ notice('Apê '+p.ape+' reservado!',(p.link?'Pedido pendente. Pague '+preco(p.centavos/100)+' pelo LivePix.':'Nome salvo para conferência.')+'\n\nPedido '+p.id,p.link)
+ ape=null;nameField.value='';$('#perfil').value='';$('#check').checked=false;$('#nota').value='';pago=false;quadro=animal=null;frame.textContent='+';for(const c of checks)c.checked=false;sala()
  }catch{notice('Falha na conexão','Confira se o servidor está ligado.')}finally{await load();lock(false)}
 }
-sala();load()
+sala();load().then(()=>{if(op?.reserva)$('#reserva').scrollIntoView({block:'center'})})
 </script><script>
 const ajustar=()=>{
  const escala=Math.max(1,document.documentElement.clientWidth/1440)
