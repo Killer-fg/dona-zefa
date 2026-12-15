@@ -1,8 +1,10 @@
+import {guia} from '../guia.mjs'
 import {receber} from '../livepix.mjs'
 import {readFileSync} from 'node:fs'
 import {randomUUID,createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import {abrir} from '../banco.mjs'
-const {PORT=3060,ORIGEM,ADMIN_SENHA,CAKTO_LINK,CAKTO_SECRET,CAKTO_PRODUTO,INSTAGRAM='prediodazefa',PASTA}=process.env
+const {PORT=3060,ORIGEM,ADMIN_SENHA,CAKTO_LINK,CAKTO_SECRET,CAKTO_PRODUTO,PASTA}=process.env
+const INSTAGRAM='prediodazefaa'
 const origin=ORIGEM||'http://127.0.0.1:'+PORT
 if(ORIGEM&&(!ORIGEM.startsWith('https://')||!ADMIN_SENHA||ADMIN_SENHA.length<16))throw Error('Defina HTTPS e senha forte')
 const cakto=!!(ORIGEM&&INSTAGRAM&&CAKTO_LINK&&CAKTO_SECRET&&CAKTO_PRODUTO&&new URL(CAKTO_LINK).origin==='https://pay.cakto.com.br')
@@ -43,6 +45,13 @@ export default async function handler(req,res){
   req.setEncoding('utf8')
   for await(const chunk of req){raw+=chunk;if(raw.length>2810000)return out(413)}
   const body=JSON.parse(raw)
+  if(path==='/consulta'){
+   const {valor,modo}=body
+   if(typeof valor!=='string'||!valor.trim()||valor.length>80||!['perfil','nome'].includes(modo))return out(400)
+   const perfil=valor.trim().toLowerCase().replace(/^@/,'')
+   const reserva=modo==='perfil'&&/^[a-z0-9_.]{1,30}$/.test(perfil)?await db.consultar(perfil):null
+   return out(200,{enderecos:guia(valor,modo),reserva:reserva?.ape??null})
+  }
   if(path==='/livepix'){await receber(body,db);return out(200,{ok:true})}
   if(path==='/cakto'){
    const t=req.headers['x-cakto-timestamp']

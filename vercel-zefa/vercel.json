@@ -35,6 +35,10 @@
     {
       "source": "/admin/pet/:id",
       "destination": "/api/index?rota=admin/pet/:id"
+    },
+    {
+      "source": "/consulta",
+      "destination": "/api/index?rota=consulta"
     }
   ]
 }

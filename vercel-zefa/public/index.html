@@ -6,27 +6,48 @@
 <h1>Vem morar<br>com a<br><em>Dona Zefa!</em></h1>
 <p>Seu nome pode aparecer no próximo episódio.</p>
 <input id="nome" required maxlength="40" pattern=".*\S.*" placeholder="Seu nome ou apelido" aria-label="Seu nome ou apelido">
-<button class="gold">Escolher meu apê →</button></form>
+<button class="gold">Escolher meu apê →</button><a class="atalho" href="#guia">Já moro aqui · Encontrar meu apê</a></form>
 <svg viewBox="0 0 1000 50" preserveAspectRatio="none"><path d="M0 28 Q90 0 220 24 T470 22 T750 25 T1000 20 V52 H0" fill="#fff0db" stroke="#fff0db" stroke-width="4"/></svg></header>
 
-<main><h2>Escolha seu apê</h2><section>
-<div id="left"><article><strong id="summary" aria-live="polite">Toque no número do apê</strong><p id="doors" aria-live="polite">Buscando apartamentos…</p><div id="falha" hidden><button type="button" id="retry">Tentar novamente</button><p><a href="https://dona-zefa-pink.vercel.app/" target="_blank" rel="noopener">Abrir o site oficial</a></p></div><small>Uma reserva ativa por Instagram e navegador. Dois apês por andar. Quando os dois são reservados, o próximo andar abre.</small></article><div class="room"><button id="frame" aria-label="Escolher foto">+</button><span id="obj"></span><img id="petScene" hidden alt="Referência do pet"></div></div>
+<main>
+<article id="guia">
+<strong>Qual é o meu apê?</strong>
+<small>Consulte os episódios 2 e 3 ou procure sua reserva pelo Instagram.</small>
+<div class="busca">
+<select id="modo" aria-label="Procurar por"><option value="perfil">Instagram</option><option value="nome">Apelido</option></select>
+<input id="consulta" maxlength="80" placeholder="@seuusuario" aria-label="Instagram ou apelido" autocomplete="off">
+<button id="buscar">Consultar</button>
+</div>
+<div id="resultado" aria-live="polite"></div>
+<small>Encontrou algum erro? <a href="https://ig.me/m/prediodazefaa" target="_blank" rel="noopener">Peça uma correção à Zefa</a>.</small>
+</article>
+<h2 id="escolha">Escolha seu apê</h2><section>
+<div id="left"><article><strong id="summary" aria-live="polite">Toque no número do apê</strong><p id="doors" aria-live="polite">Buscando apartamentos…</p><div id="falha" hidden><button type="button" id="retry">Tentar novamente</button><p><a href="https://dona-zefa-pink.vercel.app/" target="_blank" rel="noopener">Abrir o site oficial</a></p></div><small>Uma reserva ativa por Instagram e navegador. Três apês por andar. Quando os três são reservados, o próximo andar abre.</small></article><div class="room"><button id="frame" aria-label="Escolher foto">+</button><span id="obj"></span><img id="petScene" hidden alt="Referência do pet"></div></div>
 <article><div id="reserva" hidden></div><strong>Como quer participar?</strong>
 <div class="row" style="margin:18px 0"><button id="free" aria-pressed="true">Só nome<br>Grátis</button><button id="plus" aria-pressed="false">Personalizar<br>no Direct</button></div>
 <div id="editor" hidden>
-<p>Combine os extras pelo Direct da <a href="https://ig.me/m/prediodazefa" target="_blank" rel="noopener">@prediodazefa</a>. Cada um custa R$ 1.</p>
+<p>Combine os extras pelo Direct da <a href="https://ig.me/m/prediodazefaa" target="_blank" rel="noopener">@prediodazefaa</a>. Cada um custa R$ 1.</p>
 <small>As fotos servem só para prévia aqui. Envie os arquivos na conversa do Instagram.</small>
 <div class="extra"><label><input type="checkbox" value="Pet">Meu pet<mark>R$ 1</mark></label><div hidden><small>Veja a prévia com uma foto. A produção vai criar um bichinho parecido com o seu se a cena for selecionada.</small><img id="petThumb" hidden alt="Foto do pet"><input type="file" id="pet" aria-label="Foto do pet" accept="image/jpeg,image/png,image/webp"></div></div><div class="extra"><label><input type="checkbox" value="Quadro">Meu quadro<mark>R$ 1</mark></label><div hidden><input type="file" id="file" aria-label="Imagem do quadro" accept="image/jpeg,image/png,image/webp"><label>Posição<select id="local"></select></label></div></div><div class="extra"><label><input type="checkbox" value="Parede">Cor da parede<mark>R$ 1</mark></label><div hidden><input type="color" id="cor" aria-label="Cor da parede" value="#a1dace"></div></div><div class="extra"><label><input type="checkbox" value="Objeto">Objeto no móvel<mark>R$ 1</mark></label><div hidden><label id="litem">Objeto<select id="item"><option>Gato</option><option>Urso</option><option>Planta</option><option>Bola</option><option>Flores</option></select></label></div></div><div class="extra"><label><input type="checkbox" value="Cômodo">Trocar a sala<mark>R$ 1</mark></label><div hidden><label>Cena do vídeo<select id="ambiente"><option>Quarto</option><option>Cozinha</option></select></label></div></div><small>Fotos em JPG, PNG ou WebP de até 8 MB cada. Use imagens que você possa compartilhar.</small><strong id="total" aria-live="polite"></strong><label>Detalhes para o vídeo<textarea id="nota" maxlength="300" placeholder="Ex. Quero meu gato dormindo no sofá"></textarea></label>
 </div>
 <div id="direct" hidden>
 <textarea id="texto" aria-label="Mensagem para a Dona Zefa" readonly rows="5"></textarea>
 <button id="copiar">Copiar mensagem</button>
-<a class="dm" href="https://ig.me/m/prediodazefa" target="_blank" rel="noopener">Abrir Direct da Dona Zefa ↗</a>
-<small>Cole a mensagem no Direct e toque em Enviar. Se não abrir, entre no <a href="https://www.instagram.com/prediodazefa/" target="_blank" rel="noopener">perfil da Zefa</a> e toque em Mensagem.</small>
+<a class="dm" href="https://ig.me/m/prediodazefaa" target="_blank" rel="noopener">Abrir Direct da Dona Zefa ↗</a>
+<small>Cole a mensagem no Direct e toque em Enviar. Se não abrir, entre no <a href="https://www.instagram.com/prediodazefaa/" target="_blank" rel="noopener">perfil da Zefa</a> e toque em Mensagem.</small>
 </div>
 <label>Seu Instagram<input id="perfil" placeholder="@seuusuario" maxlength="31" required pattern="@?[a-zA-Z0-9_.]{1,30}"></label>
 <div id="aviso"></div>
 <label><input id="check" type="checkbox" required> <span id="regra">Li a regra de participação.</span></label>
+<details id="termos">
+<summary>Termos e cuidados para participar</summary>
+<p>O prédio é fictício. Use seu próprio @ e um apelido que possa aparecer nos vídeos. Não informe endereço real, telefone, documentos ou senhas.</p>
+<p>A reserva é gratuita e limitada a uma por perfil e navegador. A produção confere se você segue @prediodazefaa. A reserva e os extras não garantem participação no episódio.</p>
+<p>O site guarda apelido, Instagram, apê e um identificador do navegador para administrar reservas. A consulta por @ mostra o número da reserva. O guia também permite localizar o apê e a cena pelo apelido.</p>
+<p>Cada extra custa R$ 1 e deve ser combinado no Direct de @prediodazefaa. As prévias ficam no seu navegador. Envie apenas fotos que você tenha permissão para usar. Se for menor de idade, peça ajuda a um responsável antes de participar, mandar fotos ou pagar.</p>
+<p>Respeite os outros moradores. Não use perfis de terceiros nem envie conteúdo ofensivo. Para corrigir ou remover seus dados, <a href="https://ig.me/m/prediodazefaa" target="_blank" rel="noopener">fale com a Zefa</a>.</p>
+</details>
+<label><input id="aceite" type="checkbox" required> Li e aceito os termos de participação.</label>
 <button id="send" class="gold" disabled>Enviar meu nome</button>
 <small id="status"></small><small>A escolha para o episódio depende da conferência do perfil e da seleção da produção. A personalização não garante participação.</small>
 </article></section></main>
@@ -42,8 +63,8 @@ function notice(title,msg,link){
  $('dialog').showModal()
 }
 $('#close').onclick=()=>$('dialog').close()
-$('#help').onclick=()=>notice('Como funciona','Escolha o apê e informe seu Instagram. Só seguidores podem entrar no episódio. O nome é grátis. Cada extra custa R$ 1. Reserve seu nome grátis e combine os extras pelo Direct da @prediodazefa. A equipe confere cada perfil antes da seleção.')
-$('form').onsubmit=e=>{e.preventDefault();$('main').scrollIntoView({behavior:'auto'});$('#aviso').animate([{background:'#ffc53a'},{background:'#fff0ce'}],1500)}
+$('#help').onclick=()=>notice('Como funciona','Escolha o apê e informe seu Instagram. Só seguidores podem entrar no episódio. O nome é grátis. Cada extra custa R$ 1. Reserve seu nome grátis e combine os extras pelo Direct da @prediodazefaa. A equipe confere cada perfil antes da seleção.')
+$('form').onsubmit=e=>{e.preventDefault();$('#escolha').scrollIntoView({behavior:'auto'});$('#aviso').animate([{background:'#ffc53a'},{background:'#fff0ce'}],1500)}
 
 const checks=[...document.querySelectorAll('.extra input[type=checkbox]')]
 const extras=()=>pago?checks.filter(c=>c.checked).map(c=>c.value):[]
@@ -98,6 +119,29 @@ function mostrarReserva(r){
   const a=document.createElement('a');a.href=r.link;a.textContent='Continuar pagamento';box.append(a)
   setTimeout(()=>{if(!locked)load()},10000)
  }
+}
+$('#modo').onchange=()=>{
+ $('#consulta').placeholder=$('#modo').value==='perfil'?'@seuusuario':'Apelido no episódio'
+ $('#resultado').replaceChildren()
+}
+$('#consulta').onkeydown=e=>{if(e.key==='Enter')$('#buscar').click()}
+$('#buscar').onclick=async()=>{
+ const valor=$('#consulta').value.trim(),modo=$('#modo').value,box=$('#resultado')
+ if(!valor){box.textContent='Digite seu Instagram ou apelido.';$('#consulta').focus();return}
+ box.textContent='Consultando…'
+ $('#buscar').disabled=true
+ try{
+ const r=await fetch('/consulta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor,modo})})
+ if(!r.ok)throw Error()
+ const {enderecos,reserva}=await r.json()
+ box.replaceChildren()
+ function linha(text){const el=document.createElement('p');el.textContent=text;box.append(el)}
+ if(enderecos.length>1)linha('Mais de um morador usa esse apelido. Pesquise pelo @ para confirmar.')
+ for(const [numero,tempo] of enderecos)linha('Apê '+numero.replace(' · Q',' · Quarto ')+(tempo?' · Ep. 3 às '+tempo:' · Guia dos episódios 2 e 3'))
+ if(reserva)linha('Reserva no site · Apê '+reserva)
+ if(!reserva&&!enderecos.length)linha(modo==='nome'?'Apelido não encontrado no guia. Tente seu @ para consultar também as reservas.':'Não encontramos esse @. Confira a escrita ou tente o apelido do episódio.')
+ }catch{box.textContent='A consulta falhou. Tente novamente em instantes.'}
+ finally{$('#buscar').disabled=false}
 }
 let timer
 $('#retry').onclick=()=>load()
@@ -165,15 +209,15 @@ send.onclick=async()=>{
  if(!ape){$('#doors').scrollIntoView({block:'center'});return notice('Falta escolher a porta','Toque no número do apartamento que você quer.')}
 
 
- if(!$('#perfil').reportValidity()||!$('#check').reportValidity())return
+ if(!$('#perfil').reportValidity()||!$('#check').reportValidity()||!$('#aceite').reportValidity())return
  lock(true)
  try{
- const r=await fetch('/pedidos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:nameField.value,perfil:$('#perfil').value,confirmou:$('#check').checked,ape})})
+ const r=await fetch('/pedidos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:nameField.value,perfil:$('#perfil').value,confirmou:$('#check').checked,termos:$('#aceite').checked,ape})})
  const p=await r.json()
  if(!r.ok){notice('Confira a reserva',p.erro);return}
  op.reserva={ape:p.ape,estado:'gratuito'}
  mostrarReserva(op.reserva)
- notice('Apê '+p.ape+' reservado!', 'Nome salvo para conferência. Para personalizar, copie o resumo na página e mande no Direct da @prediodazefa.')
+ notice('Apê '+p.ape+' reservado!', 'Nome salvo para conferência. Para personalizar, copie o resumo na página e mande no Direct da @prediodazefaa.')
  }catch{notice('Falha na conexão','Confira se o servidor está ligado.')}finally{await load();lock(false)}
 }
 sala();load().then(()=>{if(op?.reserva)$('#reserva').scrollIntoView({block:'center'})})

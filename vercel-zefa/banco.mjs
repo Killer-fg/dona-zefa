@@ -1,3 +1,4 @@
+import {guia} from './guia.mjs'
 import {calcular} from './extras.mjs'
 import {randomUUID} from 'node:crypto'
 
@@ -16,19 +17,23 @@ export async function abrir(adapter){
  async function vagas(){
   const usados=new Set((await db.prepare("SELECT ape FROM pedidos WHERE etapa!='recusado' AND ape IS NOT NULL").all()).map(x=>x.ape))
   const livres=[]
-  for(let andar=4;;andar++){
-   const a=andar*100+2
-   for(const n of [a,a+1])if(!usados.has(n))livres.push(n)
-   if(andar>=Math.floor(Math.max(400,...usados)/100)&&livres.length)return livres
+  for(let andar=185;;andar++){
+   const a=andar*100+1
+   for(const n of [a,a+1,a+2])if(!usados.has(n))livres.push(n)
+   if(andar>=Math.floor(Math.max(18500,...usados)/100)&&livres.length)return livres
   }
  }
  return {vagas,
- async salvar({nome,perfil,ape,confirmou,config=null,quadro=null,pet=null},checkout,navegador=null){
+ consultar:async perfil=>db.prepare("SELECT ape FROM pedidos WHERE perfil=? AND etapa!='recusado' AND simulado=0").get(perfil),
+ async salvar({nome,perfil,ape,confirmou,termos,config=null,quadro=null,pet=null},checkout,navegador=null){
+  if(termos!==true)throw Error('Leia e aceite os termos de participação.')
   if(typeof nome!=='string'||!nome.trim()||nome.length>40||/\p{Cc}/u.test(nome))throw Error('Confira o nome.')
   if(typeof perfil==='string')perfil=perfil.trim()
   if(navegador&&(await db.prepare("SELECT id FROM pedidos WHERE navegador=? AND etapa!='recusado'").get(navegador)))throw Error('Este navegador já tem uma reserva ativa.')
   if(typeof perfil!=='string'||!/^@?[a-z0-9_.]{1,30}$/i.test(perfil)||confirmou!==true)throw Error('Confira o Instagram e confirme a regra.')
   perfil=perfil.replace(/^@/,'').toLowerCase()
+  const atual=guia(perfil)[0]
+  if(atual)throw Error('Esse perfil já aparece no guia. Apê '+atual[0]+'. Para corrigir, fale com @prediodazefaa.')
   if(!(await vagas()).includes(ape))throw Error('Esse apê acabou de ser reservado. Escolha outro.')
   if((await db.prepare("SELECT id FROM pedidos WHERE perfil=? AND etapa!='recusado'").get(perfil)))throw Error('Este Instagram já tem uma reserva.')
   const {centavos,imagem,animal,detalhes}=calcular(config,quadro,pet)
