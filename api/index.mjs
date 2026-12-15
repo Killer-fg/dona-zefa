@@ -8,6 +8,8 @@ const INSTAGRAM='prediodazefaa'
 const origin=ORIGEM||'http://127.0.0.1:'+PORT
 if(ORIGEM&&(!ORIGEM.startsWith('https://')||!ADMIN_SENHA||ADMIN_SENHA.length<16))throw Error('Defina HTTPS e senha forte')
 const cakto=!!(ORIGEM&&INSTAGRAM&&CAKTO_LINK&&CAKTO_SECRET&&CAKTO_PRODUTO&&new URL(CAKTO_LINK).origin==='https://pay.cakto.com.br')
+const link=process.env.EBOOK_CHECKOUT?.trim()
+const checkout=link&&URL.canParse(link)&&new URL(link).protocol==='https:'?link:null
 let ready
 function igual(a,b){
  const x=Buffer.from(String(a)),y=Buffer.from(String(b))
@@ -32,7 +34,7 @@ export default async function handler(req,res){
  if(path==='/opcoes'&&!token)res.setHeader('Set-Cookie','zefa='+randomUUID()+'; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax'+(ORIGEM?'; Secure':''))
  if(req.method==='GET'){
   if(path==='/admin')return res.setHeader('Content-Type','text/html;charset=utf-8').end(readFileSync(new URL('../portaria.html',import.meta.url)))
-  if(path==='/opcoes')return out(200,{vagas:await db.vagas(),instagram:INSTAGRAM,cobrar:false,reserva:token?await db.acompanhar(createHash('sha256').update(token).digest('hex')):null})
+  if(path==='/opcoes')return out(200,{vagas:await db.vagas(),instagram:INSTAGRAM,checkout,cobrar:false,reserva:token?await db.acompanhar(createHash('sha256').update(token).digest('hex')):null})
   if(path==='/admin/lista')return out(200,await db.listar())
   if(path.startsWith('/admin/foto/')||path.startsWith('/admin/pet/')){
    const img=path.startsWith('/admin/pet/')?await db.pet(path.slice(11)):await db.foto(path.slice(12))

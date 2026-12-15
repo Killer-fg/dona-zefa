@@ -158,3 +158,84 @@ article p,article strong{overflow-wrap:anywhere}
 #termos summary{cursor:pointer;font-weight:700}
 #termos a,#guia a{color:#00675d}
 @media(max-width:640px){.busca{grid-template-columns:1fr 1.35fr}#buscar{grid-column:1/-1}#guia{padding:15px}.busca select{padding:6px}}
+.livroLink{margin-left:15px}
+#guia,#ebook{position:relative;isolation:isolate;overflow:hidden;max-width:1440px;margin:0 auto;display:flex;align-items:center;justify-content:space-evenly;text-align:center;scroll-margin-top:0}
+#guia{display:grid;grid-template-columns:46% 54%;padding:0;background:linear-gradient(100deg,#ffb077,#fff0d4)}
+.fachada{position:absolute;top:0;left:0;width:100%;aspect-ratio:1672/941;z-index:-1;background:url(/porta.png) center/100% 100%;container-type:inline-size}
+.interior,#porta{position:absolute;left:10.8%;top:15.4%;width:21.2%;height:78.2%;border-radius:2px}
+.interior{background:radial-gradient(#ffeea2,#bd5725);overflow:hidden;box-shadow:inset 0 0 35px #321404}
+.interior img{position:absolute;bottom:-1%;width:134%;height:auto;left:-16%;background:none;transition:transform .95s;transform:translateY(33%)}
+#porta{transform-origin:left center;background:url(/porta.png) 13.7% 70.65%/471.7% 127.88%;transition:transform 1s cubic-bezier(.17,.67,.24,1)}
+#placa{position:absolute;left:21%;width:54%;top:19.1%;color:#55250d;font:3cqw Lilita;text-shadow:0 1px #fff6ac}
+#guia.aberta #porta{transform:perspective(900px) rotateY(-77deg)}
+#guia.aberta .interior img{transform:none}
+.fachada i{position:absolute;top:52%;left:29%;font-size:3cqw;color:white;text-shadow:0 0 15px gold;animation:brilho 2.4s infinite}
+.aberta .fachada i{opacity:0;display:none}
+.ficha{grid-column:2;width:91%;padding:44px 0;min-height:min(55vw,792px);display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+.etiqueta{font:clamp(16px,1.6vw,23px) Lilita;letter-spacing:.09em}
+#guia h2,#ebook h2{font-size:clamp(56px,7vw,100px);line-height:.9;margin:16px 0 5px;text-shadow:0 3px #fff4}
+#guia h2:before,#guia h2:after,#ebook h2:before,#ebook h2:after{display:none}
+.ficha>p{margin:12px 0 4px}
+.busca{grid-template-columns:1fr 1.55fr 1fr;gap:7px}
+.busca select,.busca input{border-radius:40px;border:1px solid #ab693d;padding:12px;font-size:16px}
+#buscar,#comprar{background:linear-gradient(#ffe152,#ffac04);color:#00383b;box-shadow:inset 0 3px #fff5a5,0 4px #be6a0c,0 8px 14px #7c370b40;border:1px solid #fba808}
+#resultado:not(:empty){padding:14px;max-height:280px;overflow:auto;background:#fff6e6;border:3px double #c78845;box-shadow:0 5px 14px #5a220624}
+.bilhete{padding:10px 0;animation:chegar .6s both}
+.bilhete strong{font-size:clamp(21px,2.1vw,30px)}
+.bilhete strong:before{content:'🔑 ';font-size:.8em}
+.bilhete+.bilhete{border-top:1px dashed #bf9052}
+#ebook{background:radial-gradient(ellipse at 28% 40%,#097873,#003438 72%);padding:65px 6%;gap:6%;color:#fff1d2;border-block:6px solid #ffda89}
+#ebook:before,#ebook:after{content:"";position:absolute;width:140%;left:-20%;height:15px;transform:rotate(-5deg);background:repeating-linear-gradient(90deg,#ffdc8233 0 15px,transparent 15px 25px);border-block:2px solid #ffdc8244;z-index:-1;animation:cinta 12s linear infinite}
+#ebook:before{top:8%}#ebook:after{bottom:8%}
+@keyframes cinta{to{background-position:250px 0}}
+.capa{width:34%;perspective:1200px}
+.capa img{border-radius:7px 14px 14px 7px;box-shadow:-7px 3px #d98652,5px 4px #fff3c8,10px 8px #e2ae73,0 23px 33px #001a1ddd;transform:rotateY(14deg) rotateZ(-4deg);transition:transform .55s;animation:flutua 5s ease-in-out infinite}
+@keyframes flutua{50%{translate:0 -9px}}
+.capa:hover img{transform:rotateY(0) rotateZ(0) scale(1.03)}
+.capa:before,.capa:after{content:'✦';position:absolute;left:-12%;top:12%;font-size:50px;color:#ffe289;text-shadow:0 0 18px #ffab13;animation:brilho 3s infinite}
+.capa:after{left:104%;top:86%;animation-delay:-1s}
+.venda{width:55%;text-align:left}
+#ebook h2{font-size:clamp(40px,4.7vw,68px);text-align:left}
+.venda .etiqueta,.venda b,.venda summary{color:#ffda68}
+.venda p{font-weight:400}
+.venda .relato{font-size:clamp(20px,2vw,29px);line-height:1.25}
+.vantagens{display:flex;margin:22px 0;font:clamp(16px,1.55vw,22px) Lilita}
+.vantagens span{flex:1;text-align:center}
+.vantagens span+span{border-left:1px solid #fbd07388}
+.venda summary{cursor:pointer}
+#comprar{display:block;width:fit-content;max-width:100%;text-decoration:none;padding:16px 26px;font:clamp(22px,2vw,30px) Lilita;border-radius:50px;margin:22px 0 12px;transition:.3s}
+#comprar[href]:hover{transform:scale(1.05)}
+#escolha{padding-top:25px}
+@media(max-width:980px){
+.busca{grid-template-columns:1fr 1.5fr}
+#buscar{grid-column:1/-1}
+.ficha{padding:22px 0}
+}
+@media(max-width:760px){
+#guia,#ebook{display:flex;flex-direction:column}
+.fachada{position:relative;width:156%;align-self:flex-start;margin-left:16%;transform:translateX(-1%);mask-image:linear-gradient(black 94%,transparent)}
+#guia{background:linear-gradient(105deg,#ffb276,#ffe9cf)}
+#guia:before{content:'';position:absolute;top:0;left:0;width:18%;height:88vw;background:url(/porta.png) left top/156vw auto;transform:scaleX(-1);z-index:-2;mask-image:linear-gradient(black 94%,transparent)}
+.ficha{min-height:0;width:91%;padding:8px 0 28px}
+#guia h2{font-size:clamp(36px,8.6vw,50px);margin-top:10px}
+#guia h2 br{display:none}
+#guia h2 br:after{content:' '}
+#ebook{padding:42px 6% 26px}
+.capa{width:55%;max-width:250px;margin-bottom:36px}
+.venda{width:100%;text-align:center}
+#ebook h2{text-align:center}
+#comprar{margin:20px auto 15px}
+#guia .busca{grid-template-columns:1fr 1.45fr}
+.atalho{font-size:13px;margin:16px 5px 0}
+}
+@media(max-width:760px){
+ #guia:before{display:none}
+ .fachada{width:220%;margin-left:3%;mask-image:linear-gradient(black 92%,transparent)}
+ .ficha{padding-top:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #comprar[href]{position:relative;overflow:hidden}
+ #comprar[href]:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff8 50%,transparent 70%);animation:reflexo 5s infinite}
+ @keyframes reflexo{0%,65%{transform:translateX(-110%)}95%,100%{transform:translateX(110%)}}
+ #guia.aberta .bilhete{animation-delay:.2s}
+}

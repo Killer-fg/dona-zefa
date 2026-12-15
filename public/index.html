@@ -6,22 +6,36 @@
 <h1>Vem morar<br>com a<br><em>Dona Zefa!</em></h1>
 <p>Seu nome pode aparecer no próximo episódio.</p>
 <input id="nome" required maxlength="40" pattern=".*\S.*" placeholder="Seu nome ou apelido" aria-label="Seu nome ou apelido">
-<button class="gold">Escolher meu apê →</button><a class="atalho" href="#guia">Já moro aqui · Encontrar meu apê</a></form>
+<button class="gold">Escolher meu apê →</button><a class="atalho" href="#guia">Já moro aqui · Encontrar meu apê</a><a class="atalho livroLink" href="#ebook">Conheça o e-book</a></form>
 <svg viewBox="0 0 1000 50" preserveAspectRatio="none"><path d="M0 28 Q90 0 220 24 T470 22 T750 25 T1000 20 V52 H0" fill="#fff0db" stroke="#fff0db" stroke-width="4"/></svg></header>
 
-<main>
-<article id="guia">
-<strong>Qual é o meu apê?</strong>
-<small>Consulte os episódios 2 e 3 ou procure sua reserva pelo Instagram.</small>
+<div id="guia">
+<div class="fachada" aria-hidden="true"><div class="interior"><img src="/zefa.png" alt=""></div><div id="porta"><span id="placa">04</span></div><i>✦</i></div>
+<div class="ficha">
+<div class="etiqueta">PORTARIA　•　EP. 04</div>
+<h2>Qual é o <br>meu apê?</h2>
+<p>Busque seu @ ou apelido entre os 907 moradores da história.</p>
 <div class="busca">
 <select id="modo" aria-label="Procurar por"><option value="perfil">Instagram</option><option value="nome">Apelido</option></select>
 <input id="consulta" maxlength="80" placeholder="@seuusuario" aria-label="Instagram ou apelido" autocomplete="off">
 <button id="buscar">Consultar</button>
 </div>
-<div id="resultado" aria-live="polite"></div>
+<div id="resultado" tabindex="-1" aria-live="polite"></div>
 <small>Encontrou algum erro? <a href="https://ig.me/m/prediodazefaa" target="_blank" rel="noopener">Peça uma correção à Zefa</a>.</small>
-</article>
-<h2 id="escolha">Escolha seu apê</h2><section>
+</div></div>
+<div id="ebook">
+<div class="capa"><img src="/livro.png" loading="lazy" alt="Capa de Do roteiro ao Reels com Dona Zefa"></div>
+<div class="venda">
+<div class="etiqueta">E-BOOK　+　BÔNUS</div>
+<h2>Do roteiro ao Reels</h2>
+<p class="relato">Como consegui <b>14 mil visualizações</b> e <b>mais de 900 seguidores</b> em um dia com essa estratégia.</p>
+<p>Veja como transformei uma cadeira desaparecida em um episódio da Zefa. Depois, crie sua própria série com um roteiro de 30 segundos e um piloto 3D editável.</p>
+<div class="vantagens"><span>20 páginas<br>ilustradas</span><span>12 prompts<br>editáveis</span><span>2 skills e<br>referências</span></div>
+<details><summary>O que vem no kit?</summary><p>PDF, roteiro em JSON, vídeo de treino de 9,5 s, 16 efeitos sonoros, referências visuais e material de apoio. Você pode treinar a montagem no celular. Para renderizar as cenas em 3D, use um computador com Python, OpenGL 3.3 e FFmpeg.</p></details>
+<a id="comprar" aria-disabled="true">Vendas em breve · R$ 10,90</a>
+<small>Resultado pessoal do criador. O alcance varia. Comprar o e-book não reserva um apê.</small>
+</div></div>
+<main><h2 id="escolha">Escolha seu apê</h2><section>
 <div id="left"><article><strong id="summary" aria-live="polite">Toque no número do apê</strong><p id="doors" aria-live="polite">Buscando apartamentos…</p><div id="falha" hidden><button type="button" id="retry">Tentar novamente</button><p><a href="https://dona-zefa-pink.vercel.app/" target="_blank" rel="noopener">Abrir o site oficial</a></p></div><small>Uma reserva ativa por Instagram e navegador. Três apês por andar. Quando os três são reservados, o próximo andar abre.</small></article><div class="room"><button id="frame" aria-label="Escolher foto">+</button><span id="obj"></span><img id="petScene" hidden alt="Referência do pet"></div></div>
 <article><div id="reserva" hidden></div><strong>Como quer participar?</strong>
 <div class="row" style="margin:18px 0"><button id="free" aria-pressed="true">Só nome<br>Grátis</button><button id="plus" aria-pressed="false">Personalizar<br>no Direct</button></div>
@@ -120,7 +134,14 @@ function mostrarReserva(r){
   setTimeout(()=>{if(!locked)load()},10000)
  }
 }
+function fecharPorta(){
+ $('#guia').classList.remove('aberta')
+ $('#placa').textContent='04'
+ $('#resultado').replaceChildren()
+}
+$('#consulta').oninput=fecharPorta
 $('#modo').onchange=()=>{
+ fecharPorta()
  $('#consulta').placeholder=$('#modo').value==='perfil'?'@seuusuario':'Apelido no episódio'
  $('#resultado').replaceChildren()
 }
@@ -128,17 +149,34 @@ $('#consulta').onkeydown=e=>{if(e.key==='Enter')$('#buscar').click()}
 $('#buscar').onclick=async()=>{
  const valor=$('#consulta').value.trim(),modo=$('#modo').value,box=$('#resultado')
  if(!valor){box.textContent='Digite seu Instagram ou apelido.';$('#consulta').focus();return}
- box.textContent='Consultando…'
+ fecharPorta();box.textContent='Consultando…'
  $('#buscar').disabled=true
  try{
  const r=await fetch('/consulta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor,modo})})
  if(!r.ok)throw Error()
  const {enderecos,reserva}=await r.json()
+ if(valor!==$('#consulta').value.trim()||modo!==$('#modo').value)return
  box.replaceChildren()
  function linha(text){const el=document.createElement('p');el.textContent=text;box.append(el)}
  if(enderecos.length>1)linha('Mais de um morador usa esse apelido. Pesquise pelo @ para confirmar.')
- for(const [numero,tempo] of enderecos)linha('Apê '+numero.replace(' · Q',' · Quarto ')+(tempo?' · Ep. 3 às '+tempo:' · Guia dos episódios 2 e 3'))
+ const numeroUnico=enderecos.length===1?enderecos[0][0]:enderecos.length?null:reserva
+ if(numeroUnico){
+  $('#placa').textContent=String(numeroUnico).split(' ')[0]
+  $('#guia').classList.add('aberta')
+ }
+ for(const [numero,bloco,entrada,destaque,extra] of enderecos){
+  const card=document.createElement('div')
+  card.className='bilhete'
+  function add(tag,text){const e=document.createElement(tag);e.textContent=text;card.append(e)}
+  add('strong',(bloco.length===1?'Bloco '+bloco:bloco)+' · Apê '+numero.replace(' · Q',' · Quarto '))
+  if(entrada)add('p','Entrada no episódio 4 · '+entrada)
+  if(destaque)add('p','Destaque no episódio 4 · '+destaque)
+  if(extra)add('p','Vida nos blocos · '+extra)
+  box.append(card)
+ }
  if(reserva)linha('Reserva no site · Apê '+reserva)
+ if(reserva&&enderecos.length===1&&String(reserva)!==enderecos[0][0])linha('A reserva do site é diferente do endereço que aparece na história.')
+ if((reserva||enderecos.length)&&box.getBoundingClientRect().bottom>innerHeight)box.scrollIntoView({block:'nearest'})
  if(!reserva&&!enderecos.length)linha(modo==='nome'?'Apelido não encontrado no guia. Tente seu @ para consultar também as reservas.':'Não encontramos esse @. Confira a escrita ou tente o apelido do episódio.')
  }catch{box.textContent='A consulta falhou. Tente novamente em instantes.'}
  finally{$('#buscar').disabled=false}
@@ -156,6 +194,11 @@ async function load(){
  if(!r.ok){erro='Erro '+r.status+(r.status===403?' · use o endereço oficial':'');throw Error()}
  erro='Resposta inválida'
  op=await r.json();mostrarReserva(op.reserva)
+ if(op.checkout){
+  $('#comprar').href=op.checkout
+  $('#comprar').removeAttribute('aria-disabled')
+  $('#comprar').textContent='Comprar o kit · R$ 10,90'
+ }
  if(!Array.isArray(op.vagas)||!op.vagas.length)throw Error()
  $('#falha').hidden=true
  const insta=document.createElement('a')
@@ -240,7 +283,7 @@ const entrada=new IntersectionObserver(entries=>{
   entrada.unobserve(entry.target)
  }
 },{threshold:.08})
-document.querySelectorAll('main h2,.room,main article').forEach(el=>entrada.observe(el))
+document.querySelectorAll('main h2,.room,main article,.ficha,.venda,.capa').forEach(el=>entrada.observe(el))
 let animando=false
 addEventListener('scroll',()=>{
  if(animando)return
@@ -253,4 +296,5 @@ addEventListener('scroll',()=>{
 },{passive:true})
 </script>
 </html>
+
 

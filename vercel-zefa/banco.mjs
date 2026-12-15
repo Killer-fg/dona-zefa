@@ -17,10 +17,10 @@ export async function abrir(adapter){
  async function vagas(){
   const usados=new Set((await db.prepare("SELECT ape FROM pedidos WHERE etapa!='recusado' AND ape IS NOT NULL").all()).map(x=>x.ape))
   const livres=[]
-  for(let andar=185;;andar++){
+  for(let andar=304;;andar++){
    const a=andar*100+1
    for(const n of [a,a+1,a+2])if(!usados.has(n))livres.push(n)
-   if(andar>=Math.floor(Math.max(18500,...usados)/100)&&livres.length)return livres
+   if(andar>=Math.floor(Math.max(30400,...usados)/100)&&livres.length)return livres
   }
  }
  return {vagas,

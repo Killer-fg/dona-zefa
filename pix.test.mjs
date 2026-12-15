@@ -21,9 +21,9 @@ test('Pix só confirma com valor e referência corretos, uma vez',async()=>{
   return {rowsAffected:stmt.run(...args).changes}
  }
  const db=await abrir({execute,executeMultiple:q=>sql.exec(q),batch:xs=>xs.map(execute),close:()=>sql.close()})
- assert.deepEqual(await db.vagas(),[18501,18502,18503])
- await assert.rejects(db.salvar({perfil:'teste',nome:'Teste',confirmou:true,ape:18501}),/termos/)
- const p=await db.salvar({nome:'Ana',perfil:'ana',confirmou:true,termos:true,ape:18501,config,quadro:foto,pet:foto,centavos:1},async amount=>{
+ assert.deepEqual(await db.vagas(),[30401,30402,30403])
+ await assert.rejects(db.salvar({perfil:'teste',nome:'Teste',confirmou:true,ape:30401}),/termos/)
+ const p=await db.salvar({nome:'Ana',perfil:'ana',confirmou:true,termos:true,ape:30401,config,quadro:foto,pet:foto,centavos:1},async amount=>{
   assert.equal(amount,200)
   return {reference:'ref',link:'https://checkout.livepix.gg/test'}
  },'cookie')
@@ -55,4 +55,14 @@ test('LivePix confere a transação na API antes de confirmar',async t=>{
  assert.equal((await checkout(200)).reference,'ref')
  assert.equal(await receber({...evento,userId:'outra'},{}),false)
  assert.equal(await receber(evento,{confirmarPix:(r,i,a)=>r==='ref'&&i===id&&a===200}),true)
+})
+import {guia} from './guia.mjs'
+import enderecos from './enderecos.json' with {type:'json'}
+test('Guia do episódio 4 inclui os quartos e os 907 endereços',()=>{
+ const locais=new Set(Object.values(enderecos).flat().map(r=>r[0]))
+ assert.equal(locais.size,907)
+ assert.ok(locais.has('101 · Q22'))
+ assert.ok(locais.has('30303'))
+ assert.ok(!locais.has('30401'))
+ assert.deepEqual(guia(''),[])
 })
