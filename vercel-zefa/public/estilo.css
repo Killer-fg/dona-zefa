@@ -239,3 +239,5 @@ article p,article strong{overflow-wrap:anywhere}
  @keyframes reflexo{0%,65%{transform:translateX(-110%)}95%,100%{transform:translateX(110%)}}
  #guia.aberta .bilhete{animation-delay:.2s}
 }
+
+.chamadaLivro{display:flex;align-items:center;justify-content:center;gap:24px;padding:18px 5%;background:#003c40;color:#fff4d7;text-decoration:none}.chamadaLivro img{width:60px;height:90px;object-fit:cover;border-radius:5px;transform:rotate(-5deg)}.chamadaLivro span span,.chamadaLivro small{display:block}.chamadaLivro b{font:26px Lilita;color:#ffdc78}.chamadaLibro small{font-size:13px}.chamadaLivro strong{font:20px Lilita;color:#003c40;background:#ffcf55;padding:15px 20px;border-radius:25px;transition:transform .2s}.chamadaLivro:hover strong{transform:scale(1.05)}@media(max-width:640px){.chamadaLivro{gap:13px;flex-wrap:wrap;text-align:left}.chamadaLivro>span{flex:1}.chamadaLivro b{font-size:22px}.chamadaLivro span span{font-size:14px}.chamadaLivro strong{width:100%;text-align:center}.chamadaLivro strong br{display:none}}

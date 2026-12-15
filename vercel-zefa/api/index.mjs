@@ -8,7 +8,7 @@ const INSTAGRAM='prediodazefaa'
 const origin=ORIGEM||'http://127.0.0.1:'+PORT
 if(ORIGEM&&(!ORIGEM.startsWith('https://')||!ADMIN_SENHA||ADMIN_SENHA.length<16))throw Error('Defina HTTPS e senha forte')
 const cakto=!!(ORIGEM&&INSTAGRAM&&CAKTO_LINK&&CAKTO_SECRET&&CAKTO_PRODUTO&&new URL(CAKTO_LINK).origin==='https://pay.cakto.com.br')
-const link=process.env.EBOOK_CHECKOUT?.trim()
+const link=process.env.EBOOK_CHECKOUT?.trim()||'https://pay.cakto.com.br/3ewbiew_1471406'
 const checkout=link&&URL.canParse(link)&&new URL(link).protocol==='https:'?link:null
 let ready
 function igual(a,b){
