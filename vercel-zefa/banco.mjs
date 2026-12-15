@@ -44,7 +44,7 @@ export async function abrir(adapter){
   return r.rowsAffected===1
  },
  pet:async id=>(await db.prepare('SELECT animal FROM pix WHERE pedido=?').get(id))?.animal,
- acompanhar:async hash=>db.prepare("SELECT ape,centavos,estado,CASE WHEN estado='pendente' THEN link END AS link FROM pedidos JOIN pix ON pedido=id WHERE navegador=? AND etapa!='recusado'").get(hash),
+ acompanhar:async hash=>db.prepare("SELECT ape,centavos,estado,CASE WHEN estado='pendente' THEN link END AS link FROM pedidos LEFT JOIN pix ON pedido=id WHERE navegador=? AND etapa!='recusado'").get(hash),
  listar:async()=>(await db.prepare('SELECT id,nome,centavos,estado,criado,ape,perfil,config,etapa,venda,simulado,imagem IS NOT NULL AS foto,EXISTS(SELECT 1 FROM pix WHERE pedido=pedidos.id) AS live FROM pedidos ORDER BY rowid DESC').all()).map(x=>({...x,config:JSON.parse(x.config)})),
  foto:async id=>(await db.prepare('SELECT imagem FROM pedidos WHERE id=?').get(id))?.imagem,
  async revisar(id,etapa){

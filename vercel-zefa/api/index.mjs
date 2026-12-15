@@ -1,4 +1,4 @@
-import {checkout,receber,pronto as cobrar} from '../livepix.mjs'
+import {receber} from '../livepix.mjs'
 import {readFileSync} from 'node:fs'
 import {randomUUID,createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import {abrir} from '../banco.mjs'
@@ -30,7 +30,7 @@ export default async function handler(req,res){
  if(path==='/opcoes'&&!token)res.setHeader('Set-Cookie','zefa='+randomUUID()+'; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax'+(ORIGEM?'; Secure':''))
  if(req.method==='GET'){
   if(path==='/admin')return res.setHeader('Content-Type','text/html;charset=utf-8').end(readFileSync(new URL('../portaria.html',import.meta.url)))
-  if(path==='/opcoes')return out(200,{vagas:await db.vagas(),instagram:INSTAGRAM,cobrar,reserva:token?await db.acompanhar(createHash('sha256').update(token).digest('hex')):null})
+  if(path==='/opcoes')return out(200,{vagas:await db.vagas(),instagram:INSTAGRAM,cobrar:false,reserva:token?await db.acompanhar(createHash('sha256').update(token).digest('hex')):null})
   if(path==='/admin/lista')return out(200,await db.listar())
   if(path.startsWith('/admin/foto/')||path.startsWith('/admin/pet/')){
    const img=path.startsWith('/admin/pet/')?await db.pet(path.slice(11)):await db.foto(path.slice(12))
@@ -53,7 +53,8 @@ export default async function handler(req,res){
   if(path==='/admin/revisar'){await db.revisar(body.id,body.etapa);return out(200,{ok:true})}
   if(path==='/pedidos'){
    if(!token)return out(400,{erro:'Ative os cookies e recarregue a página.'})
-   const p=await db.salvar(body,checkout,createHash('sha256').update(token).digest('hex'))
+   if(body.config||body.pet||body.quadro)return out(409,{erro:'Combine os extras pelo Direct da @prediodazefa.'})
+   const p=await db.salvar(body,null,createHash('sha256').update(token).digest('hex'))
    return out(201,p)
   }
  }

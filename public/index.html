@@ -12,9 +12,17 @@
 <main><h2>Escolha seu apê</h2><section>
 <div id="left"><article><strong id="summary" aria-live="polite">Toque no número do apê</strong><p id="doors" aria-live="polite">Buscando apartamentos…</p><div id="falha" hidden><button type="button" id="retry">Tentar novamente</button><p><a href="https://dona-zefa-pink.vercel.app/" target="_blank" rel="noopener">Abrir o site oficial</a></p></div><small>Uma reserva ativa por Instagram e navegador. Dois apês por andar. Quando os dois são reservados, o próximo andar abre.</small></article><div class="room"><button id="frame" aria-label="Escolher foto">+</button><span id="obj"></span><img id="petScene" hidden alt="Referência do pet"></div></div>
 <article><div id="reserva" hidden></div><strong>Como quer participar?</strong>
-<div class="row" style="margin:18px 0"><button id="free" aria-pressed="true">Só nome<br>Grátis</button><button id="plus" aria-pressed="false">Extras<br>R$ 1 cada</button></div>
+<div class="row" style="margin:18px 0"><button id="free" aria-pressed="true">Só nome<br>Grátis</button><button id="plus" aria-pressed="false">Personalizar<br>no Direct</button></div>
 <div id="editor" hidden>
-<div class="extra"><label><input type="checkbox" value="Pet">Meu pet<mark>R$ 1</mark></label><div hidden><small>Envie uma foto. A produção vai criar um bichinho parecido com o seu se a cena for selecionada.</small><img id="petThumb" hidden alt="Foto do pet"><input type="file" id="pet" aria-label="Foto do pet" accept="image/jpeg,image/png,image/webp"></div></div><div class="extra"><label><input type="checkbox" value="Quadro">Meu quadro<mark>R$ 1</mark></label><div hidden><input type="file" id="file" aria-label="Imagem do quadro" accept="image/jpeg,image/png,image/webp"><label>Posição<select id="local"></select></label></div></div><div class="extra"><label><input type="checkbox" value="Parede">Cor da parede<mark>R$ 1</mark></label><div hidden><input type="color" id="cor" aria-label="Cor da parede" value="#a1dace"></div></div><div class="extra"><label><input type="checkbox" value="Objeto">Objeto no móvel<mark>R$ 1</mark></label><div hidden><label id="litem">Objeto<select id="item"><option>Gato</option><option>Urso</option><option>Planta</option><option>Bola</option><option>Flores</option></select></label></div></div><div class="extra"><label><input type="checkbox" value="Cômodo">Trocar a sala<mark>R$ 1</mark></label><div hidden><label>Cena do vídeo<select id="ambiente"><option>Quarto</option><option>Cozinha</option></select></label></div></div><small>Fotos em JPG, PNG ou WebP de até 8 MB cada. Use imagens que você possa compartilhar.</small><strong id="total" aria-live="polite"></strong><label>Detalhes para o vídeo<textarea id="nota" maxlength="300" placeholder="Ex. Quero meu gato dormindo no sofá"></textarea></label>
+<p>Combine os extras pelo Direct da <a href="https://ig.me/m/prediodazefa" target="_blank" rel="noopener">@prediodazefa</a>. Cada um custa R$ 1.</p>
+<small>As fotos servem só para prévia aqui. Envie os arquivos na conversa do Instagram.</small>
+<div class="extra"><label><input type="checkbox" value="Pet">Meu pet<mark>R$ 1</mark></label><div hidden><small>Veja a prévia com uma foto. A produção vai criar um bichinho parecido com o seu se a cena for selecionada.</small><img id="petThumb" hidden alt="Foto do pet"><input type="file" id="pet" aria-label="Foto do pet" accept="image/jpeg,image/png,image/webp"></div></div><div class="extra"><label><input type="checkbox" value="Quadro">Meu quadro<mark>R$ 1</mark></label><div hidden><input type="file" id="file" aria-label="Imagem do quadro" accept="image/jpeg,image/png,image/webp"><label>Posição<select id="local"></select></label></div></div><div class="extra"><label><input type="checkbox" value="Parede">Cor da parede<mark>R$ 1</mark></label><div hidden><input type="color" id="cor" aria-label="Cor da parede" value="#a1dace"></div></div><div class="extra"><label><input type="checkbox" value="Objeto">Objeto no móvel<mark>R$ 1</mark></label><div hidden><label id="litem">Objeto<select id="item"><option>Gato</option><option>Urso</option><option>Planta</option><option>Bola</option><option>Flores</option></select></label></div></div><div class="extra"><label><input type="checkbox" value="Cômodo">Trocar a sala<mark>R$ 1</mark></label><div hidden><label>Cena do vídeo<select id="ambiente"><option>Quarto</option><option>Cozinha</option></select></label></div></div><small>Fotos em JPG, PNG ou WebP de até 8 MB cada. Use imagens que você possa compartilhar.</small><strong id="total" aria-live="polite"></strong><label>Detalhes para o vídeo<textarea id="nota" maxlength="300" placeholder="Ex. Quero meu gato dormindo no sofá"></textarea></label>
+</div>
+<div id="direct" hidden>
+<textarea id="texto" aria-label="Mensagem para a Dona Zefa" readonly rows="5"></textarea>
+<button id="copiar">Copiar mensagem</button>
+<a class="dm" href="https://ig.me/m/prediodazefa" target="_blank" rel="noopener">Abrir Direct da Dona Zefa ↗</a>
+<small>Cole a mensagem no Direct e toque em Enviar. Se não abrir, entre no <a href="https://www.instagram.com/prediodazefa/" target="_blank" rel="noopener">perfil da Zefa</a> e toque em Mensagem.</small>
 </div>
 <label>Seu Instagram<input id="perfil" placeholder="@seuusuario" maxlength="31" required pattern="@?[a-zA-Z0-9_.]{1,30}"></label>
 <div id="aviso"></div>
@@ -22,7 +30,7 @@
 <button id="send" class="gold" disabled>Enviar meu nome</button>
 <small id="status"></small><small>A escolha para o episódio depende da conferência do perfil e da seleção da produção. A personalização não garante participação.</small>
 </article></section></main>
-<dialog><strong id="title"></strong><p id="msg"></p><a id="pay" hidden>Pagar com Pix</a><button class="gold" id="close">Entendi</button></dialog>
+<dialog><strong id="title"></strong><p id="msg"></p><a id="pay" class="dm" target="_blank" rel="noopener" hidden>Abrir Direct da Zefa ↗</a><button class="gold" id="close">Entendi</button></dialog>
 <script>
 const $=s=>document.querySelector(s),nameField=$('#nome'),file=$('#file'),frame=$('#frame'),send=$('#send')
 let animal=null,quadro=null, pago=false,ape,op,locked=false
@@ -34,7 +42,7 @@ function notice(title,msg,link){
  $('dialog').showModal()
 }
 $('#close').onclick=()=>$('dialog').close()
-$('#help').onclick=()=>notice('Como funciona','Escolha o apê e informe seu Instagram. Só seguidores podem entrar no episódio. O nome é grátis. Cada extra custa R$ 1. Escolha só os que quiser. A equipe confere cada perfil antes da seleção.')
+$('#help').onclick=()=>notice('Como funciona','Escolha o apê e informe seu Instagram. Só seguidores podem entrar no episódio. O nome é grátis. Cada extra custa R$ 1. Reserve seu nome grátis e combine os extras pelo Direct da @prediodazefa. A equipe confere cada perfil antes da seleção.')
 $('form').onsubmit=e=>{e.preventDefault();$('main').scrollIntoView({behavior:'auto'});$('#aviso').animate([{background:'#ffc53a'},{background:'#fff0ce'}],1500)}
 
 const checks=[...document.querySelectorAll('.extra input[type=checkbox]')]
@@ -63,14 +71,28 @@ function update(){
  $('#summary').textContent=ape?'Apê '+ape+(nameField.value.trim()?' de '+nameField.value.trim():''):'Toque no número do apê'
  const n=extras().length
  $('#total').textContent=n?'Total · '+preco(n):'Selecione seus extras'
- send.textContent=n?'Pagar com Pix · '+preco(n):'Enviar meu nome grátis'
- send.disabled=locked||!op||!!op.reserva||!!(n&&!op.cobrar)
- if(op)$('#status').textContent=n&&!op.cobrar?'Pix indisponível. A opção grátis continua aberta.':''
+ send.textContent='Reservar só o nome grátis'
+ send.disabled=locked||!op||!!op.reserva
+ $('#direct').hidden=!pago&&!op?.reserva
+ const detalhes={Pet:'meu pet',Quadro:'quadro em '+$('#local').value,Parede:'parede '+$('#cor').value,Objeto:$('#item').value,Cômodo:cena()}
+ const numero=op?.reserva?.ape||ape
+ $('#texto').value=['Oi, Dona Zefa! Quero personalizar '+(numero?'o apê '+numero:'meu apê')+'!',nameField.value.trim()?'Meu nome é '+nameField.value.trim()+'.':'',n?extras().map(k=>detalhes[k]).join(', ')+' · '+preco(n):'',pago?$('#nota').value.trim():''].filter(Boolean).join('\n')
+ $('#copiar').textContent='Copiar mensagem'
+ send.hidden=!!op?.reserva
+ if(op)$('#status').textContent=pago&&!op.reserva?'O Direct não reserva a vaga. A reserva do nome é grátis e separada dos extras.':''
 }
+$('#copiar').onclick=async()=>{
+ const campo=$('#texto')
+ try{await navigator.clipboard.writeText(campo.value);$('#copiar').textContent='Mensagem copiada ✓'}
+ catch{campo.focus();campo.select();$('#copiar').textContent='Selecione e copie o texto acima'}
+}
+$('#nota').oninput=update
 function mostrarReserva(r){
  const box=$('#reserva')
  box.hidden=!r
+ $('#doors').hidden=!!r
  if(!r)return
+ if(r.estado==='gratuito'){box.textContent='Apê '+r.ape+' · Nome reservado grátis';return}
  box.textContent='Apê '+r.ape+' · '+(r.estado==='pago'?'Pix confirmado! A produção vai conferir seu perfil.':'Pedido pendente · '+preco(r.centavos/100))
  if(r.link){
   const a=document.createElement('a');a.href=r.link;a.textContent='Continuar pagamento';box.append(a)
@@ -99,7 +121,7 @@ async function load(){
  insta.textContent='@'+op.instagram
  $('#aviso').textContent='';$('#aviso').append('Siga ',insta,' no Instagram para participar. A produção confere cada perfil antes da seleção.')
  $('#regra').textContent='Já sigo @'+op.instagram+' e autorizo a conferência.'
- if(!op.vagas.includes(ape))ape=null
+ if(op.reserva)ape=op.reserva.ape;else if(!op.vagas.includes(ape))ape=null
  $('#doors').textContent='';$('#doors').append(...op.vagas.map(n=>{
  const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',ape===n)
  b.onclick=()=>{ape=n;for(const el of $('#doors').children)el.setAttribute('aria-pressed',el===b);update()}
@@ -141,18 +163,17 @@ for(const input of [file,$('#pet')])input.onchange=async()=>{
 send.onclick=async()=>{
  if(!nameField.reportValidity())return
  if(!ape){$('#doors').scrollIntoView({block:'center'});return notice('Falta escolher a porta','Toque no número do apartamento que você quer.')}
- if(tem('Pet')&&!animal)return notice('Falta a foto do pet','Envie uma foto para a produção usar como referência.')
- if(tem('Quadro')&&!quadro)return notice('Falta a imagem do quadro','Escolha uma foto para o quadro.')
+
+
  if(!$('#perfil').reportValidity()||!$('#check').reportValidity())return
  lock(true)
  try{
- const config=extras().length?Object.fromEntries(['ambiente','cor','item','local','nota'].map(k=>[k,$('#'+k).value])):null
- if(config)config.extras=extras()
- const r=await fetch('/pedidos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:nameField.value,perfil:$('#perfil').value,confirmou:$('#check').checked,ape,config,quadro:tem('Quadro')?quadro:null,pet:tem('Pet')?animal:null})})
+ const r=await fetch('/pedidos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:nameField.value,perfil:$('#perfil').value,confirmou:$('#check').checked,ape})})
  const p=await r.json()
  if(!r.ok){notice('Confira a reserva',p.erro);return}
- notice('Apê '+p.ape+' reservado!',(p.link?'Pedido pendente. Pague '+preco(p.centavos/100)+' pelo LivePix.':'Nome salvo para conferência.')+'\n\nPedido '+p.id,p.link)
- ape=null;nameField.value='';$('#perfil').value='';$('#check').checked=false;$('#nota').value='';pago=false;quadro=animal=null;frame.textContent='+';for(const c of checks)c.checked=false;sala()
+ op.reserva={ape:p.ape,estado:'gratuito'}
+ mostrarReserva(op.reserva)
+ notice('Apê '+p.ape+' reservado!', 'Nome salvo para conferência. Para personalizar, copie o resumo na página e mande no Direct da @prediodazefa.')
  }catch{notice('Falha na conexão','Confira se o servidor está ligado.')}finally{await load();lock(false)}
 }
 sala();load().then(()=>{if(op?.reserva)$('#reserva').scrollIntoView({block:'center'})})
